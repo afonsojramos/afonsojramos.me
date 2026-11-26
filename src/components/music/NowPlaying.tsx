@@ -98,7 +98,7 @@ async function fetchNowPlaying(): Promise<NowPlayingData> {
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-    return (await response.json()) as NowPlayingData;
+    return await response.json<NowPlayingData>();
   } catch (error) {
     console.error("Failed to fetch now playing data:", error);
     return { isPlaying: false, error: "Failed to fetch data" };
@@ -111,7 +111,7 @@ async function fetchTopTracks(): Promise<TopTracksResponse["tracks"]> {
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-    const data = (await response.json()) as TopTracksResponse;
+    const data = await response.json<TopTracksResponse>();
     return data.tracks;
   } catch (error) {
     console.error("Failed to fetch top tracks data:", error);

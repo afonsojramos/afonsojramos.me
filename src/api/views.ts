@@ -75,7 +75,7 @@ async function fetchTodayFromCloudflare(c: Context, path: string): Promise<numbe
       return 0;
     }
 
-    const data = (await response.json()) as CFAnalyticsResponse;
+    const data = await response.json<CFAnalyticsResponse>();
     if (data.errors?.length) {
       console.error("CF Analytics GraphQL errors", data.errors);
       return 0;

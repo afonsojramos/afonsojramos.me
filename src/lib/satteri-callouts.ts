@@ -48,7 +48,7 @@ export default function calloutsPlugin() {
   return defineMdastPlugin({
     name: "blog-callouts",
     containerDirective(node): Blockquote | undefined {
-      if (!calloutTypes.has(node.name)) return;
+      if (!calloutTypes.has(node.name)) return undefined;
 
       return {
         type: "blockquote",

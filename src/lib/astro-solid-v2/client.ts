@@ -3,7 +3,7 @@
 import { createComponent, hydrate, type JSX, render } from "@solidjs/web";
 import { createStore, reconcile } from "solid-js";
 
-type SetStoreFn = (value: unknown) => void;
+type SetStoreFn = ReturnType<typeof createStore<Record<string, unknown>>>[1];
 type SolidComponent = (props: Record<string, unknown>) => JSX.Element;
 
 const alreadyInitializedElements = new WeakMap<Element, SetStoreFn>();
@@ -59,7 +59,7 @@ export default (element: HTMLElement) =>
         ...slots,
         children,
       });
-      alreadyInitializedElements.set(element, setStore as SetStoreFn);
+      alreadyInitializedElements.set(element, setStore);
 
       const fn = () => createComponent(Component, store);
 

@@ -2,7 +2,7 @@ import type { Element, ElementContent } from "hast";
 import { defineHastPlugin } from "satteri";
 
 function imageFrom(node: ElementContent): Element | undefined {
-  if (node.type !== "element") return;
+  if (node.type !== "element") return undefined;
   if (node.tagName === "img") return node;
 
   if (node.tagName === "a") {
@@ -10,6 +10,7 @@ function imageFrom(node: ElementContent): Element | undefined {
       (child): child is Element => child.type === "element" && child.tagName === "img",
     );
   }
+  return undefined;
 }
 
 function imageOnlyChild(node: Readonly<Element>): Element | undefined {
@@ -17,7 +18,7 @@ function imageOnlyChild(node: Readonly<Element>): Element | undefined {
     (child) => child.type !== "text" || child.value.trim(),
   );
 
-  if (meaningfulChildren.length !== 1) return;
+  if (meaningfulChildren.length !== 1) return undefined;
   return imageFrom(meaningfulChildren[0]);
 }
 
@@ -28,11 +29,11 @@ export default function imageCaptionsPlugin() {
       filter: ["p"],
       visit(node, context): Element | undefined {
         const sourcePath = context.fileURL?.pathname.replaceAll("\\", "/");
-        if (!sourcePath?.includes("/src/content/blog/")) return;
+        if (!sourcePath?.includes("/src/content/blog/")) return undefined;
 
         const image = imageOnlyChild(node);
         const alt = image?.properties.alt;
-        if (typeof alt !== "string" || !alt.trim()) return;
+        if (typeof alt !== "string" || !alt.trim()) return undefined;
 
         return {
           type: "element",

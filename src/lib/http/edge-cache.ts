@@ -27,8 +27,7 @@ export async function edgeCacheFetch(
   context: APIContext,
   next: () => Promise<Response>,
 ): Promise<Response> {
-  // Typed against the DOM lib here; Cloudflare's CacheStorage adds `default`.
-  const cache = (globalThis.caches as unknown as { default?: Cache } | undefined)?.default;
+  const cache = globalThis.caches?.default;
   if (!cache) return next();
 
   const cacheKey = new Request(context.url.href, { method: "GET" });

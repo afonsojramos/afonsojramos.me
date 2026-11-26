@@ -48,7 +48,7 @@ export const LoginForm = (props: LoginFormProps) => {
         body: formData,
       });
 
-      const data = (await response.json()) as { success?: boolean; redirect?: string };
+      const data = await response.json<{ success?: boolean; redirect?: string }>();
 
       if (response.ok && data.success) {
         window.location.href = data.redirect || props.redirectPath;

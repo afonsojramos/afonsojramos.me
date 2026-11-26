@@ -25,9 +25,9 @@ const getAlbumArtwork = async (artist: string, track: string, album?: string): P
       return "";
     }
 
-    const data = (await response.json()) as {
+    const data = await response.json<{
       results?: Array<{ artworkUrl100?: string }>;
-    };
+    }>();
 
     if (data.results && data.results.length > 0) {
       const artwork = data.results[0].artworkUrl100;
@@ -51,7 +51,7 @@ export const getNowPlaying = async (c: Context) => {
       return c.json({ isPlaying: false, error: `API error: ${response.status}` });
     }
 
-    const data = (await response.json()) as LastFmRecentTracks;
+    const data = await response.json<LastFmRecentTracks>();
     const tracks = data.recenttracks.track;
 
     if (tracks.length === 0) {
@@ -90,7 +90,7 @@ export const getTopTracks = async (c: Context) => {
       return c.json({ tracks: [], error: `API error: ${response.status}` });
     }
 
-    const data = (await response.json()) as LastFmTopTracks;
+    const data = await response.json<LastFmTopTracks>();
 
     const tracks = await Promise.all(
       data.toptracks.track.map(async (track) => {

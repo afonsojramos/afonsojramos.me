@@ -28,7 +28,7 @@ async function getContributionCalendar(
       { headers: { "User-Agent": USER_AGENT } },
     );
     if (response.ok) {
-      const data = (await response.json()) as ContributionsApiResponse;
+      const data = await response.json<ContributionsApiResponse>();
       const levels = (data.contributions ?? []).map((day) => day.level).slice(-7 * 18);
       if (data.total?.lastYear && levels.length > 0) {
         return { contributions: data.total.lastYear, levels };
@@ -67,7 +67,7 @@ export async function getGitHubStats(username: string): Promise<GitHubStats | nu
     ]);
     if (!userResponse.ok || !calendar) return null;
 
-    const user = (await userResponse.json()) as { followers?: number };
+    const user = await userResponse.json<{ followers?: number }>();
     if (!user.followers) return null;
     return { followers: user.followers, ...calendar };
   } catch {
@@ -92,14 +92,14 @@ export async function getBlueskyProfile(handle: string): Promise<BlueskyProfile 
     );
     if (!response.ok) return null;
 
-    const profile = (await response.json()) as {
+    const profile = await response.json<{
       displayName?: string;
       handle: string;
       avatar?: string;
       description?: string;
       followersCount?: number;
       followsCount?: number;
-    };
+    }>();
     if (!profile.handle) return null;
 
     return {

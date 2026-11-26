@@ -9,3 +9,7 @@ declare namespace Cloudflare {
     CF_ANALYTICS_TOKEN?: string;
   }
 }
+
+interface CacheStorage {
+  readonly default?: Cache;
+}

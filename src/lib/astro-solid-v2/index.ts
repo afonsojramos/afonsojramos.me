@@ -131,7 +131,7 @@ export default function astroSolidV2(options: Options = {}): AstroIntegration {
           clientEntrypoint,
           serverEntrypoint,
         });
-        const plugins: PluginOption[] = [
+        const plugins = [
           solid({
             include: options.include,
             exclude: options.exclude,
@@ -142,9 +142,7 @@ export default function astroSolidV2(options: Options = {}): AstroIntegration {
         ];
         updateConfig({
           vite: {
-            plugins: plugins as unknown as NonNullable<
-              Parameters<typeof updateConfig>[0]["vite"]
-            >["plugins"],
+            plugins: plugins satisfies PluginOption[],
           },
         });
       },

@@ -33,6 +33,17 @@ const PLACEHOLDER_RE = /<img\s+__ASTRO_IMAGE_="([^"]+)">/g;
 
 type AstroImagePayload = { src: string; alt?: string; index?: number };
 
+function isAstroImagePayload(value: unknown): value is AstroImagePayload {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "src" in value &&
+    typeof value.src === "string" &&
+    (!("alt" in value) || value.alt === undefined || typeof value.alt === "string") &&
+    (!("index" in value) || value.index === undefined || typeof value.index === "number")
+  );
+}
+
 async function resolvePlaceholder(
   payload: AstroImagePayload,
   entryDir: string,
@@ -62,7 +73,8 @@ export async function renderEntryToHtml(entry: FeedEntry, siteUrl: URL): Promise
   const replacements = await Promise.all(
     placeholders.map(async (match) => {
       try {
-        const payload = JSON.parse(decodeHtmlEntities(match[1])) as AstroImagePayload;
+        const payload: unknown = JSON.parse(decodeHtmlEntities(match[1]));
+        if (!isAstroImagePayload(payload)) return { match: match[0], html: "" };
         const html = await resolvePlaceholder(payload, entryDir, siteUrl);
         return { match: match[0], html };
       } catch {

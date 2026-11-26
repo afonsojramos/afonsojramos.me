@@ -13,6 +13,16 @@ import { getContext, incrementId } from "./context.ts";
 import type { RendererContext } from "./types.ts";
 
 type SolidComponent = (props: Record<string, unknown>) => JSX.Element;
+type RenderStreamOptions = NonNullable<Parameters<typeof renderToStream>[1]>;
+type RenderManifest = RenderStreamOptions["manifest"];
+
+function isSolidComponent(value: unknown): value is SolidComponent {
+  return typeof value === "function";
+}
+
+function isManifestLoader(value: unknown): value is () => RenderManifest {
+  return typeof value === "function";
+}
 
 const escapeSlotName = (str: string) =>
   str.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -28,7 +38,7 @@ const slotHtml = (value: unknown): string => {
 };
 
 type RenderExtras = {
-  loadManifest: (() => unknown) | null;
+  loadManifest: (() => RenderManifest) | null;
 };
 
 let renderExtras: Promise<RenderExtras> | undefined;
@@ -37,10 +47,15 @@ function getRenderExtras(): Promise<RenderExtras> {
     let loadManifest: RenderExtras["loadManifest"] = null;
     try {
       const modId = "virtual:astro-solid-manifest";
-      const mod = (await import(/* @vite-ignore */ modId)) as {
-        loadManifest?: () => unknown;
-      };
-      loadManifest = mod.loadManifest ?? null;
+      const mod: unknown = await import(/* @vite-ignore */ modId);
+      if (
+        typeof mod === "object" &&
+        mod !== null &&
+        "loadManifest" in mod &&
+        isManifestLoader(mod.loadManifest)
+      ) {
+        loadManifest = mod.loadManifest;
+      }
     } catch {
       // Outside Vite (e.g. Container API), proceed without asset manifest.
     }
@@ -77,7 +92,7 @@ async function check(
   props: Record<string, unknown>,
   children: Record<string, unknown>,
 ) {
-  if (typeof Component !== "function") return false;
+  if (!isSolidComponent(Component)) return false;
   const cached = checkCache.get(Component);
   if (cached !== undefined) return cached;
 
@@ -96,18 +111,12 @@ async function check(
     } else {
       let errored = false;
       try {
-        const { html } = await renderToStaticMarkup.call(
-          this,
-          Component as SolidComponent,
-          props,
-          children,
-          {
-            renderStrategy: "probe",
-            onProbeError() {
-              errored = true;
-            },
+        const { html } = await renderToStaticMarkup.call(this, Component, props, children, {
+          renderStrategy: "probe",
+          onProbeError() {
+            errored = true;
           },
-        );
+        });
         result = typeof html === "string" && !errored;
       } catch {
         result = false;
@@ -167,11 +176,11 @@ async function renderToStaticMarkup(
     return renderToStream(renderFn, {
       renderId,
       noScripts: !needsHydrate || isProbe,
-      manifest: loadManifest?.() as never,
+      manifest: loadManifest?.(),
       onError(err: unknown, context?: { handling?: string }) {
         if (context?.handling !== undefined && context.handling !== "failed") return;
         if (isProbe) {
-          (metadata?.onProbeError as (() => void) | undefined)?.();
+          if (typeof metadata?.onProbeError === "function") metadata.onProbeError();
         } else if (!errored) {
           errored = true;
           renderError = err;

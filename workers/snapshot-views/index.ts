@@ -139,7 +139,7 @@ async function fetchYesterdayPathCounts(
     throw new Error(`CF Analytics HTTP ${response.status}: ${await response.text()}`);
   }
 
-  const data = (await response.json()) as DailyResponse;
+  const data = await response.json<DailyResponse>();
   if (data.errors?.length) {
     throw new Error(`CF Analytics GraphQL: ${data.errors.map((e) => e.message).join("; ")}`);
   }
@@ -192,7 +192,7 @@ async function fetchYesterdayRssFetches(
     throw new Error(`CF Analytics HTTP ${response.status}: ${await response.text()}`);
   }
 
-  const data = (await response.json()) as RssResponse;
+  const data = await response.json<RssResponse>();
   if (data.errors?.length) {
     throw new Error(`CF Analytics GraphQL: ${data.errors.map((e) => e.message).join("; ")}`);
   }
