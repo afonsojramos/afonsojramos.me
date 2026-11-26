@@ -1,14 +1,11 @@
-import * as ButtonPrimitive from "@kobalte/core/button";
-import type { PolymorphicProps } from "@kobalte/core/polymorphic";
+import { Button as UiButton } from "@ui-sdk/solid/button";
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
-import type { JSX, ValidComponent } from "solid-js";
-import { splitProps } from "solid-js";
-
 import { cn } from "cn";
+import { omit } from "solid-js";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -33,17 +30,19 @@ const buttonVariants = cva(
   },
 );
 
-type ButtonProps<T extends ValidComponent = "button"> = ButtonPrimitive.ButtonRootProps<T> &
-  VariantProps<typeof buttonVariants> & { class?: string | undefined; children?: JSX.Element };
+type UiButtonProps = Parameters<typeof UiButton>[0];
 
-const Button = <T extends ValidComponent = "button">(
-  props: PolymorphicProps<T, ButtonProps<T>>,
-) => {
-  const [local, others] = splitProps(props as ButtonProps, ["variant", "size", "class"]);
+type ButtonProps = Omit<UiButtonProps, "class"> &
+  VariantProps<typeof buttonVariants> & {
+    class?: string | undefined;
+  };
+
+const Button = (props: ButtonProps) => {
+  const rest = omit(props, "variant", "size", "class");
   return (
-    <ButtonPrimitive.Root
-      class={cn(buttonVariants({ variant: local.variant, size: local.size }), local.class)}
-      {...others}
+    <UiButton
+      class={cn(buttonVariants({ variant: props.variant, size: props.size }), props.class)}
+      {...rest}
     />
   );
 };

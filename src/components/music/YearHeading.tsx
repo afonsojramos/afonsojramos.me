@@ -1,7 +1,12 @@
-import { type Component, createSignal, For, Show } from "solid-js";
-import { Portal } from "solid-js/web";
+import { createSignal, For, Show } from "solid-js";
 import { Button } from "~/components/ui/Button";
-import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/Popover";
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/Dialog";
 import type { Year } from "~/types/content";
 
 interface YearHeadingProps {
@@ -10,7 +15,7 @@ interface YearHeadingProps {
   description?: string;
 }
 
-const YearHeading: Component<YearHeadingProps> = (props) => {
+const YearHeading = (props: YearHeadingProps) => {
   const [isOpen, setIsOpen] = createSignal(false);
 
   const handleYearClick = (year: string) => {
@@ -26,18 +31,6 @@ const YearHeading: Component<YearHeadingProps> = (props) => {
     }
   };
 
-  const getCenterAnchorRect = () => {
-    const viewport = {
-      width: window.innerWidth,
-      height: window.innerHeight,
-    };
-
-    return {
-      x: viewport.width / 2,
-      y: (viewport.height / 10) * 1.5,
-    };
-  };
-
   return (
     <div class="flex flex-col gap-4 pb-4">
       {/* Desktop */}
@@ -47,33 +40,17 @@ const YearHeading: Component<YearHeadingProps> = (props) => {
 
       {/* Mobile */}
       <div class="block lg:hidden">
-        <Portal>
-          <div
-            class={`fixed inset-0 bg-black/50 z-50 transition-opacity duration-300 ${
-              isOpen() ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
-          />
-        </Portal>
-
-        <Popover
-          open={isOpen()}
-          onOpenChange={setIsOpen}
-          getAnchorRect={getCenterAnchorRect}
-          placement="bottom"
-          gutter={0}
-          shift={0}
-        >
-          <PopoverTrigger class="text-left">
+        <Dialog open={isOpen()} onOpenChange={setIsOpen}>
+          <DialogTrigger class="text-left">
             <h2 class="text-black font-bold text-2xl dark:text-white flex items-center gap-2">
               {props.currentYear}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                class={`h-5 w-5 transition-transform duration-200 ${isOpen() ? "rotate-180" : ""}`}
+                class={["h-5 w-5 transition-transform duration-200", { "rotate-180": isOpen() }]}
                 viewBox="0 0 20 20"
                 fill="currentColor"
-                aria-label="Open year selector"
+                aria-hidden="true"
               >
-                <title>Open year selector</title>
                 <path
                   fill-rule="evenodd"
                   d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
@@ -81,11 +58,12 @@ const YearHeading: Component<YearHeadingProps> = (props) => {
                 />
               </svg>
             </h2>
-          </PopoverTrigger>
-          <PopoverContent class="w-[90vw] max-w-md p-6 max-h-[70vh] overflow-y-auto z-50">
-            <div class="mb-4">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Select Year</h3>
-            </div>
+          </DialogTrigger>
+          <DialogBackdrop />
+          <DialogContent>
+            <DialogTitle class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+              Select Year
+            </DialogTitle>
             <div class="grid grid-cols-3 gap-2">
               <For each={props.allYears}>
                 {(year) => (
@@ -100,8 +78,8 @@ const YearHeading: Component<YearHeadingProps> = (props) => {
                 )}
               </For>
             </div>
-          </PopoverContent>
-        </Popover>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Show when={props.description}>

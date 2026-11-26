@@ -1,6 +1,10 @@
 packages:
   - "."
 
+# Let Vite+ (`vp env`) manage Node and pnpm without pnpm's built-in shim clashing.
+runtimeOnFail: ignore
+pmOnFail: ignore
+
 packageExtensions:
   "@astrojs/cloudflare@*":
     dependencies:
@@ -11,6 +15,7 @@ packageExtensions:
 # once a typography release depends on >=6.1.5.
 overrides:
   "@tailwindcss/typography>postcss-selector-parser": "^6.1.6"
+  vite@*: "catalog:"
 
 # pnpm 11 reads allowBuilds; onlyBuiltDependencies kept for older tooling.
 allowBuilds:
@@ -22,3 +27,6 @@ onlyBuiltDependencies:
   - esbuild
   - sharp
   - workerd
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0

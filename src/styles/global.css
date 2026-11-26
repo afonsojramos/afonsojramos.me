@@ -1,8 +1,10 @@
+@layer ui-sdk;
+
 @import "tailwindcss";
 
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:where(.dark, .dark *, [data-kb-theme="dark"], [data-kb-theme="dark"] *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans:
@@ -545,8 +547,7 @@ html.scrolled #back-to-top {
   --ring: oklch(0.708 0 0);
 }
 
-.dark,
-[data-kb-theme="dark"] {
+.dark {
   --link-line: rgb(255 255 255 / 0.3);
   --link-line-hover: rgb(255 255 255 / 0.75);
   --glow: rgb(255 255 255 / 0.07);
@@ -584,26 +585,6 @@ html.scrolled #back-to-top {
 }
 
 @theme {
-  @keyframes accordion-down {
-    from {
-      height: 0;
-    }
-
-    to {
-      height: var(--kb-accordion-content-height);
-    }
-  }
-
-  @keyframes accordion-up {
-    from {
-      height: var(--kb-accordion-content-height);
-    }
-
-    to {
-      height: 0;
-    }
-  }
-
   @keyframes content-show {
     from {
       opacity: 0;

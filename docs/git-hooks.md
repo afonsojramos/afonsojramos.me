@@ -1,26 +1,24 @@
 # Git hooks
 
-Commit checks use hk, pinned in `mise.toml` and configured in `hk.pkl`.
+Commit checks use Vite+ (`vp hooks` and `vp staged`), configured in `vite.config.ts` and `.vite-hooks/pre-commit`.
 
 ## Install in each clone
 
-For an existing Husky clone, first remove the repository-local `core.hooksPath` if it points into `.husky`: `git config --local --unset core.hooksPath`. Preserve unrelated custom hook paths.
+If an older clone still points `core.hooksPath` at `.husky` or `hk`, unset it first before enabling Vite+ hooks:
 
 ```sh
-mise install
-mise exec -- hk install --mise
-mise exec -- hk validate
+git config --local --unset core.hooksPath 2>/dev/null || true
+vp hooks enable
 ```
 
-Dependency installation does not install hooks. Repeat the hk installation in each independent clone. Linked worktrees share the repository's hook configuration.
+Dependency installation does not install hooks automatically. Repeat `vp hooks enable` in each independent clone; linked worktrees share the repository's hook configuration.
 
 ## Run checks
 
 ```sh
-mise exec -- hk check --all
-mise exec -- hk fix
+vp run check
+vp run typecheck
+vp exec astro sync && vp check --fix
 ```
 
-The pre-commit hook stashes unstaged and untracked work, applies formatting and lint fixes to selected files, stages those fixes, runs the existing whole-project TypeScript check, and restores the saved work. Fixes operate on whole staged files, not individual staged hunks.
-
-If restoring unstaged work conflicts with a fix, follow hk's recovery message and inspect the index, working tree, and saved stash before continuing.
+The pre-commit hook runs `vp exec astro sync` (to keep `.astro/types.d.ts` current) followed by `vp staged` (Oxfmt, Oxlint, and `tsrs` type-aware checks on staged files).

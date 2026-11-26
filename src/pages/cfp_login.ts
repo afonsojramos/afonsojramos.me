@@ -8,8 +8,10 @@ export const prerender = false;
 
 export const POST: APIRoute = async ({ request, redirect }) => {
   const formData = await request.formData();
-  const password = formData.get("password")?.toString();
-  const redirectPath = formData.get("redirect")?.toString() || "/";
+  const rawPassword = formData.get("password");
+  const rawRedirect = formData.get("redirect");
+  const password = typeof rawPassword === "string" ? rawPassword : undefined;
+  const redirectPath = typeof rawRedirect === "string" && rawRedirect ? rawRedirect : "/";
 
   // Validate redirect is same-origin to prevent open redirects
   try {

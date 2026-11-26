@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+vp exec astro sync
+vp staged

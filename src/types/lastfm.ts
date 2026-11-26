@@ -15,7 +15,7 @@ export type LastFmNowPlaying = {
     "#text": string;
   };
   "@attr"?: {
-    nowplaying: "true" | string;
+    nowplaying: string;
   };
 };
 

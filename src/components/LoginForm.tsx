@@ -1,21 +1,30 @@
-import type { Component } from "solid-js";
-import { createSignal, onMount, Show } from "solid-js";
+import { Button } from "@ui-sdk/solid/button";
+import { createSignal, onSettled, Show } from "solid-js";
 
 interface LoginFormProps {
   redirectPath: string;
 }
 
-export const LoginForm: Component<LoginFormProps> = (props) => {
+export const LoginForm = (props: LoginFormProps) => {
   const [password, setPassword] = createSignal("");
   const [error, setError] = createSignal(false);
   const [loading, setLoading] = createSignal(false);
   let inputRef: HTMLInputElement | undefined;
-  let errorRef: HTMLParagraphElement | undefined;
 
-  onMount(() => {
-    // Auto-focus the input on mount
+  onSettled(() => {
     inputRef?.focus();
   });
+
+  const shakeInput = () => {
+    if (inputRef) {
+      inputRef.classList.add("shake");
+      setTimeout(() => {
+        inputRef?.classList.remove("shake");
+        inputRef?.focus();
+        inputRef?.select();
+      }, 400);
+    }
+  };
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
@@ -42,10 +51,8 @@ export const LoginForm: Component<LoginFormProps> = (props) => {
       const data = (await response.json()) as { success?: boolean; redirect?: string };
 
       if (response.ok && data.success) {
-        // Success - redirect to the target page
         window.location.href = data.redirect || props.redirectPath;
       } else {
-        // Error - show error message and shake
         setError(true);
         setPassword("");
         shakeInput();
@@ -56,17 +63,6 @@ export const LoginForm: Component<LoginFormProps> = (props) => {
       setPassword("");
       shakeInput();
       setLoading(false);
-    }
-  };
-
-  const shakeInput = () => {
-    if (inputRef) {
-      inputRef.classList.add("shake");
-      setTimeout(() => {
-        inputRef?.classList.remove("shake");
-        inputRef?.focus();
-        inputRef?.select();
-      }, 400);
     }
   };
 
@@ -101,7 +97,9 @@ export const LoginForm: Component<LoginFormProps> = (props) => {
 
       <form onSubmit={handleSubmit} class="w-full flex flex-col gap-4">
         <input
-          ref={inputRef}
+          ref={(el) => {
+            inputRef = el;
+          }}
           type="password"
           name="password"
           placeholder="Password"
@@ -114,19 +112,14 @@ export const LoginForm: Component<LoginFormProps> = (props) => {
           }}
           aria-label="Password"
           aria-describedby={error() ? "password-error" : undefined}
-          aria-invalid={error()}
+          aria-invalid={error() ? "true" : undefined}
           disabled={loading()}
           class="w-full px-4 py-3 rounded-lg border border-black/15 dark:border-white/20 bg-white dark:bg-stone-800 text-black dark:text-white placeholder-black/40 dark:placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-black/20 dark:focus:ring-white/20 transition-colors disabled:opacity-50"
         />
 
         <Show when={error()}>
           <div class="error-message">
-            <p
-              ref={errorRef}
-              id="password-error"
-              class="text-sm text-red-600 dark:text-red-400"
-              role="alert"
-            >
+            <p id="password-error" class="text-sm text-red-600 dark:text-red-400" role="alert">
               Wrong password. Please try again.
             </p>
             <div class="sr-only" aria-live="polite">
@@ -135,7 +128,7 @@ export const LoginForm: Component<LoginFormProps> = (props) => {
           </div>
         </Show>
 
-        <button
+        <Button
           type="submit"
           disabled={loading()}
           class="w-full px-4 py-3 rounded-lg bg-black dark:bg-white text-white dark:text-black font-medium hover:bg-black/90 dark:hover:bg-white/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
@@ -166,13 +159,13 @@ export const LoginForm: Component<LoginFormProps> = (props) => {
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   />
                 </svg>
-                Checking...
+                Checking…
               </span>
             }
           >
             Login
           </Show>
-        </button>
+        </Button>
       </form>
     </>
   );

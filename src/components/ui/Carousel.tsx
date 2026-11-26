@@ -1,207 +1,84 @@
-import type { UseEmblaCarouselType } from "embla-carousel-solid";
-import createEmblaCarousel from "embla-carousel-solid";
-import type { Accessor, Component, ComponentProps, VoidProps } from "solid-js";
 import {
-  createContext,
-  createEffect,
-  createMemo,
-  createSignal,
-  mergeProps,
-  splitProps,
-  useContext,
-} from "solid-js";
-import type { ButtonProps } from "~/components/ui/Button";
-import { Button } from "~/components/ui/Button";
+  Carousel as UiCarousel,
+  CarouselContent as UiCarouselContent,
+  CarouselItem as UiCarouselItem,
+  CarouselNext as UiCarouselNext,
+  CarouselPlayToggle as UiCarouselPlayToggle,
+  CarouselPrevious as UiCarouselPrevious,
+  CarouselViewport as UiCarouselViewport,
+} from "@ui-sdk/solid/carousel";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
+import { omit } from "solid-js";
+import { buttonVariants } from "~/components/ui/Button";
 
-export type CarouselApi = UseEmblaCarouselType[1];
-
-type UseCarouselParameters = Parameters<typeof createEmblaCarousel>;
-type CarouselOptions = NonNullable<UseCarouselParameters[0]>;
-type CarouselPlugin = NonNullable<UseCarouselParameters[1]>;
-
-type CarouselProps = {
-  opts?: ReturnType<CarouselOptions>;
-  plugins?: ReturnType<CarouselPlugin>;
-  orientation?: "horizontal" | "vertical";
-  setApi?: (api: CarouselApi) => void;
+type CarouselProps = Omit<Parameters<typeof UiCarousel>[0], "class"> & {
+  class?: string | undefined;
 };
 
-type CarouselContextProps = {
-  carouselRef: ReturnType<typeof createEmblaCarousel>[0];
-  api: ReturnType<typeof createEmblaCarousel>[1];
-  scrollPrev: () => void;
-  scrollNext: () => void;
-  canScrollPrev: Accessor<boolean>;
-  canScrollNext: Accessor<boolean>;
-} & CarouselProps;
-
-const CarouselContext = createContext<Accessor<CarouselContextProps> | null>(null);
-
-const useCarousel = () => {
-  const context = useContext(CarouselContext);
-
-  if (!context) {
-    throw new Error("useCarousel must be used within a <Carousel />");
-  }
-
-  return context();
+const Carousel = (props: CarouselProps) => {
+  const rest = omit(props, "class");
+  return <UiCarousel class={cn("relative", props.class)} {...rest} />;
 };
 
-const Carousel: Component<CarouselProps & ComponentProps<"div">> = (rawProps) => {
-  const props = mergeProps<(CarouselProps & ComponentProps<"div">)[]>(
-    { orientation: "horizontal" },
-    rawProps,
-  );
+type CarouselViewportProps = Omit<Parameters<typeof UiCarouselViewport>[0], "class"> & {
+  class?: string | undefined;
+};
 
-  const [local, others] = splitProps(props, [
-    "orientation",
-    "opts",
-    "setApi",
-    "plugins",
-    "class",
-    "children",
-  ]);
-
-  const [carouselRef, api] = createEmblaCarousel(
-    () => ({
-      ...local.opts,
-      axis: local.orientation === "horizontal" ? "x" : "y",
-    }),
-    () => (local.plugins === undefined ? [] : local.plugins),
-  );
-  const [canScrollPrev, setCanScrollPrev] = createSignal(false);
-  const [canScrollNext, setCanScrollNext] = createSignal(false);
-
-  const onSelect = (api: NonNullable<ReturnType<CarouselApi>>) => {
-    setCanScrollPrev(api.canGoToPrev());
-    setCanScrollNext(api.canGoToNext());
-  };
-
-  const scrollPrev = () => {
-    api()?.goToPrev();
-  };
-
-  const scrollNext = () => {
-    api()?.goToNext();
-  };
-
-  const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      scrollPrev();
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      scrollNext();
-    }
-  };
-
-  createEffect(() => {
-    if (!api() || !local.setApi) {
-      return;
-    }
-    local.setApi(api);
-  });
-
-  createEffect(() => {
-    if (!api()) {
-      return;
-    }
-
-    // biome-ignore lint/style/noNonNullAssertion: API has been validated.
-    onSelect(api()!);
-    api()?.on("reinit", onSelect);
-    api()?.on("select", onSelect);
-
-    return () => {
-      api()?.off("select", onSelect);
-    };
-  });
-
-  const value = createMemo(
-    () =>
-      ({
-        carouselRef,
-        api,
-        opts: local.opts,
-        orientation: local.orientation || (local.opts?.axis === "y" ? "vertical" : "horizontal"),
-        scrollPrev,
-        scrollNext,
-        canScrollPrev,
-        canScrollNext,
-      }) satisfies CarouselContextProps,
-  );
-
+const CarouselViewport = (props: CarouselViewportProps) => {
+  const rest = omit(props, "class");
   return (
-    <CarouselContext.Provider value={value}>
-      {/** biome-ignore lint/a11y/useSemanticElements: This is a carousel */}
-      <div
-        onKeyDown={handleKeyDown}
-        class={cn("relative", local.class)}
-        role="region"
-        aria-roledescription="carousel"
-        {...others}
-      >
-        {local.children}
-      </div>
-    </CarouselContext.Provider>
-  );
-};
-
-const CarouselContent: Component<ComponentProps<"div"> & { parentClass: string }> = (props) => {
-  const [local, others] = splitProps(props, ["class"]);
-  const { carouselRef, orientation } = useCarousel();
-
-  return (
-    <div ref={carouselRef} class={cn("overflow-hidden", props.parentClass)}>
-      <div
-        class={cn("flex", orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col", local.class)}
-        {...others}
-      />
-    </div>
-  );
-};
-
-const CarouselItem: Component<ComponentProps<"div">> = (props) => {
-  const [local, others] = splitProps(props, ["class"]);
-  const { orientation } = useCarousel();
-
-  return (
-    // biome-ignore lint/a11y/useSemanticElements: This is a carousel
-    <div
-      role="group"
-      aria-roledescription="slide"
+    <UiCarouselViewport
       class={cn(
-        "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-4" : "pt-4",
-        local.class,
+        "overflow-x-auto scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        props.class,
       )}
-      {...others}
+      {...rest}
     />
   );
 };
 
-type CarouselButtonProps = VoidProps<ButtonProps>;
+type CarouselContentProps = Omit<Parameters<typeof UiCarouselContent>[0], "class"> & {
+  class?: string | undefined;
+};
 
-const CarouselPrevious: Component<CarouselButtonProps> = (rawProps) => {
-  const props = mergeProps<CarouselButtonProps[]>({ variant: "outline", size: "icon" }, rawProps);
-  const [local, others] = splitProps(props, ["class", "variant", "size"]);
-  const { orientation, scrollPrev, canScrollPrev } = useCarousel();
+const CarouselContent = (props: CarouselContentProps) => {
+  const rest = omit(props, "class");
+  return <UiCarouselContent class={cn("flex", props.class)} {...rest} />;
+};
 
+type CarouselItemProps = Omit<Parameters<typeof UiCarouselItem>[0], "class"> & {
+  class?: string | undefined;
+};
+
+const CarouselItem = (props: CarouselItemProps) => {
+  const rest = omit(props, "class");
   return (
-    <Button
-      variant={local.variant}
-      size={local.size}
+    <UiCarouselItem
+      class={cn("min-w-0 shrink-0 grow-0 basis-full snap-start", props.class)}
+      {...rest}
+    />
+  );
+};
+
+type StepButtonVariants = VariantProps<typeof buttonVariants>;
+
+type CarouselPreviousProps = Omit<Parameters<typeof UiCarouselPrevious>[0], "class"> &
+  StepButtonVariants & {
+    class?: string | undefined;
+  };
+
+const CarouselPrevious = (props: CarouselPreviousProps) => {
+  const rest = omit(props, "class", "variant", "size");
+  return (
+    <UiCarouselPrevious
+      aria-label="Previous slide"
       class={cn(
-        "absolute size-8 touch-manipulation rounded-full",
-        orientation === "horizontal"
-          ? "-left-12 top-1/2 -translate-y-1/2"
-          : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
-        local.class,
+        buttonVariants({ variant: props.variant ?? "outline", size: props.size ?? "icon" }),
+        "absolute left-4 top-1/2 -translate-y-1/2 size-10 touch-manipulation rounded-full",
+        props.class,
       )}
-      disabled={!canScrollPrev()}
-      onClick={scrollPrev}
-      {...others}
+      {...rest}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -211,38 +88,34 @@ const CarouselPrevious: Component<CarouselButtonProps> = (rawProps) => {
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
-        class={cn("size-4", local.size === "icon" && "size-6")}
-        role="img"
-        aria-label="Previous slide"
+        class={cn("size-4", (props.size ?? "icon") === "icon" && "size-6")}
+        aria-hidden="true"
       >
         <path d="M5 12l14 0" />
         <path d="M5 12l6 6" />
         <path d="M5 12l6 -6" />
       </svg>
       <span class="sr-only">Previous slide</span>
-    </Button>
+    </UiCarouselPrevious>
   );
 };
 
-const CarouselNext: Component<CarouselButtonProps> = (rawProps) => {
-  const props = mergeProps<CarouselButtonProps[]>({ variant: "outline", size: "icon" }, rawProps);
-  const [local, others] = splitProps(props, ["class", "variant", "size"]);
-  const { orientation, scrollNext, canScrollNext } = useCarousel();
+type CarouselNextProps = Omit<Parameters<typeof UiCarouselNext>[0], "class"> &
+  StepButtonVariants & {
+    class?: string | undefined;
+  };
 
+const CarouselNext = (props: CarouselNextProps) => {
+  const rest = omit(props, "class", "variant", "size");
   return (
-    <Button
-      variant={local.variant}
-      size={local.size}
+    <UiCarouselNext
+      aria-label="Next slide"
       class={cn(
-        "absolute size-8 touch-manipulation rounded-full",
-        orientation === "horizontal"
-          ? "-right-12 top-1/2 -translate-y-1/2"
-          : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
-        local.class,
+        buttonVariants({ variant: props.variant ?? "outline", size: props.size ?? "icon" }),
+        "absolute right-4 top-1/2 -translate-y-1/2 size-10 touch-manipulation rounded-full",
+        props.class,
       )}
-      disabled={!canScrollNext()}
-      onClick={scrollNext}
-      {...others}
+      {...rest}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -252,17 +125,24 @@ const CarouselNext: Component<CarouselButtonProps> = (rawProps) => {
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
-        class={cn("size-4", local.size === "icon" && "size-6")}
-        role="img"
-        aria-label="Next slide"
+        class={cn("size-4", (props.size ?? "icon") === "icon" && "size-6")}
+        aria-hidden="true"
       >
         <path d="M5 12l14 0" />
         <path d="M13 18l6 -6" />
         <path d="M13 6l6 6" />
       </svg>
       <span class="sr-only">Next slide</span>
-    </Button>
+    </UiCarouselNext>
   );
 };
 
-export { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious };
+export {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CarouselViewport,
+  UiCarouselPlayToggle as CarouselPlayToggle,
+};

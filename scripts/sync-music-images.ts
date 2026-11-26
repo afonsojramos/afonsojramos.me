@@ -91,7 +91,7 @@ const worker = async () => {
     } catch (error) {
       failed += 1;
       localPaths.delete(url);
-      console.warn(`✗ ${url} — ${error instanceof Error ? error.message : error}`);
+      console.warn(`✗ ${url} — ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 };

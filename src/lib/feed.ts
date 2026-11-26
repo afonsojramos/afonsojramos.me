@@ -4,12 +4,6 @@ import type { ImageMetadata } from "astro";
 
 type FeedEntry = CollectionEntry<"blog"> | CollectionEntry<"projects">;
 
-// Astro's content layer stores extra fields on entries that aren't on the public type.
-type EntryInternals = {
-  rendered?: { html: string };
-  filePath?: string;
-};
-
 // Eagerly load every content image so we can resolve <img __ASTRO_IMAGE_="..."> placeholders
 // emitted by Astro's markdown pipeline back into proper <img src="..."> tags.
 const imageImports = import.meta.glob<{ default: ImageMetadata }>(
@@ -56,7 +50,7 @@ async function resolvePlaceholder(
 }
 
 export async function renderEntryToHtml(entry: FeedEntry, siteUrl: URL): Promise<string> {
-  const internals = entry as FeedEntry & EntryInternals;
+  const internals = entry;
   const baseHtml = internals.rendered?.html ?? "";
   const filePath = internals.filePath;
   if (!baseHtml || !filePath) return baseHtml;

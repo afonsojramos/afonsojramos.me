@@ -29,7 +29,7 @@ async function prepareFonts(): Promise<string[]> {
 async function findSvgs(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = await Promise.all(
-    entries.map((entry) => {
+    entries.map(async (entry) => {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) return findSvgs(path);
       if (entry.name.endsWith(".svg")) return [path];
