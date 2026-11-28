@@ -27,12 +27,12 @@ type CarouselViewportProps = Omit<Parameters<typeof UiCarouselViewport>[0], "cla
 
 const CarouselViewport = (props: CarouselViewportProps) => {
   const rest = omit(props, "class");
+  // The viewport writes its own overflow and scroll-snap styles inline and
+  // animates scrollLeft frame by frame. Do not add `scroll-smooth` here: each
+  // frame's write would restart a native smooth scroll and the slides stall.
   return (
     <UiCarouselViewport
-      class={cn(
-        "overflow-x-auto scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        props.class,
-      )}
+      class={cn("[scrollbar-width:none] [&::-webkit-scrollbar]:hidden", props.class)}
       {...rest}
     />
   );
