@@ -46,8 +46,9 @@ function getRenderExtras(): Promise<RenderExtras> {
   return (renderExtras ??= (async () => {
     let loadManifest: RenderExtras["loadManifest"] = null;
     try {
-      const modId = "virtual:astro-solid-manifest";
-      const mod: unknown = await import(/* @vite-ignore */ modId);
+      // Keep the specifier literal so Vite resolves the integration's virtual
+      // module; a computed specifier is left unresolved in the bundle.
+      const mod: unknown = await import("virtual:astro-solid-manifest");
       if (
         typeof mod === "object" &&
         mod !== null &&
