@@ -1,5 +1,6 @@
 // Vendored from withastro/astro packages/renderers/solid-js/src/client.ts
-// (main @ 2ea59fd336e9). Remove once @astrojs/solid-js@8.0.0 is published on npm.
+// (main @ 2ea59fd336e9) plus the hydration fix from withastro/astro#18849.
+// Remove once @astrojs/solid-js@8.0.0 (with #18849) is published on npm.
 import { createComponent, hydrate, type JSX, render } from "@solidjs/web";
 import { createStore, reconcile } from "solid-js";
 
@@ -65,6 +66,13 @@ export default (element: HTMLElement) =>
 
       let dispose: () => void;
       if (isHydrate) {
+        // Solid records hydration completion in one page-wide `_$HY.done` flag,
+        // set on a timer once the first island settles, and `hydrate()` falls
+        // back to a fresh render while it is set. Each Astro island is its own
+        // hydration root, so every later `client:visible` island would replace
+        // its server DOM. Upstream fix: withastro/astro#18849 (issue #18810).
+        const hy: unknown = Reflect.get(globalThis, "_$HY");
+        if (typeof hy === "object" && hy !== null) Reflect.set(hy, "done", false);
         dispose = hydrate(fn, element, { renderId });
       } else {
         // For client:only, clear any fallback content before rendering because
