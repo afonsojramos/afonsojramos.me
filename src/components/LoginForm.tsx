@@ -1,5 +1,6 @@
 import { createSignal, onSettled, Show } from "solid-js";
-import { Button } from "~/components/ui/Button";
+import { Button } from "@ui-sdk/solid/button";
+import { buttonVariants } from "~/components/ui/button-variants";
 
 interface LoginFormProps {
   redirectPath: string;
@@ -128,7 +129,11 @@ export const LoginForm = (props: LoginFormProps) => {
           </div>
         </Show>
 
-        <Button type="submit" disabled={loading()} variant="inverse" size="block">
+        <Button
+          type="submit"
+          disabled={loading()}
+          class={buttonVariants({ variant: "inverse", size: "block" })}
+        >
           <Show
             when={!loading()}
             fallback={
