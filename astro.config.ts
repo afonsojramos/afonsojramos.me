@@ -5,10 +5,10 @@ import sitemap from "@astrojs/sitemap";
 import solid from "./src/lib/astro-solid-v2";
 import tailwind from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
-import calloutsPlugin from "./src/lib/satteri-callouts";
-import headingAnchorsPlugin from "./src/lib/satteri-heading-anchors";
-import imageCaptionsPlugin from "./src/lib/satteri-image-captions";
-import tableOfContentsPlugin from "./src/lib/satteri-table-of-contents";
+import calloutsPlugin from "./src/lib/markdown/callouts";
+import headingAnchorsPlugin from "./src/lib/markdown/heading-anchors";
+import imageCaptionsPlugin from "./src/lib/markdown/image-captions";
+import tableOfContentsPlugin from "./src/lib/markdown/table-of-contents";
 
 export default defineConfig({
   site: "https://afonsojramos.me",
