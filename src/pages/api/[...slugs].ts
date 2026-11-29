@@ -3,9 +3,9 @@ import type { APIRoute } from "astro";
 import { createWebHandler } from "blockrate";
 import { Hono, type Context as HonoContext } from "hono";
 import type { BlankInput } from "hono/types";
-import { getNowPlaying, getTopTracks } from "~/api/lastfm";
-import { getRssSubscribers } from "~/api/rss-subscribers";
-import { getViews } from "~/api/views";
+import { getNowPlaying, getTopTracks } from "~/server/lastfm";
+import { getRssSubscribers } from "~/server/rss-subscribers";
+import { getViews } from "~/server/views";
 
 type Bindings = {
   LASTFM_API_KEY: string;
