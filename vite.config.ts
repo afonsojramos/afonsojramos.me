@@ -2,6 +2,11 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  // Astro resolves the tsconfig `~/*` alias only in its own Vite instance; this
+  // lets `vp test` resolve it too.
+  resolve: {
+    tsconfigPaths: true,
+  },
   fmt: {
     printWidth: 100,
     tabWidth: 2,

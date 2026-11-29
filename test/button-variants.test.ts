@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { cn } from "cn";
 import { describe, test } from "vite-plus/test";
-import { buttonVariants } from "../src/components/ui/button-variants.ts";
+import { buttonVariants } from "~/components/ui/button-variants";
 
 const classes = (value: string) => value.split(/\s+/).sort();
 
