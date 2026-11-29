@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { JSX } from "@solidjs/web";
 import { describe, test } from "vite-plus/test";
-import renderer from "../src/lib/astro-solid-v2/server.ts";
+import renderer from "./server.ts";
 
 class MockSlotString extends String {}
 
