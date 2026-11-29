@@ -1,5 +1,5 @@
-import { Button } from "@ui-sdk/solid/button";
 import { createSignal, onSettled, Show } from "solid-js";
+import { Button } from "~/components/ui/Button";
 
 interface LoginFormProps {
   redirectPath: string;
@@ -128,11 +128,7 @@ export const LoginForm = (props: LoginFormProps) => {
           </div>
         </Show>
 
-        <Button
-          type="submit"
-          disabled={loading()}
-          class="w-full px-4 py-3 rounded-lg bg-black dark:bg-white text-white dark:text-black font-medium hover:bg-black/90 dark:hover:bg-white/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-        >
+        <Button type="submit" disabled={loading()} variant="inverse" size="block">
           <Show
             when={!loading()}
             fallback={

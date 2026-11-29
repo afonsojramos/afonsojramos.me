@@ -1,5 +1,6 @@
 ---
 import { cn } from "cn";
+import { buttonVariants } from "~/components/ui/button-variants";
 
 interface Props {
   href?: string;
@@ -9,10 +10,7 @@ interface Props {
 }
 
 const { href, id, ariaLabel, class: className } = Astro.props;
-const classes = cn(
-  "relative group inline-flex w-fit items-center gap-2 px-3 py-1.5 flex-nowrap rounded-sm border border-black/15 text-sm transition-[color,background-color,transform] duration-300 ease-in-out hover:bg-black/5 hover:text-black active:scale-[0.96] dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white hover:cursor-pointer",
-  className,
-);
+const classes = cn(buttonVariants({ variant: "subtle", size: "compact" }), className);
 ---
 
 {
