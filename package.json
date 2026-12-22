@@ -19,7 +19,7 @@
     "hooks:install": "vp hooks enable"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.8",
+    "@astrojs/cloudflare": "14.4.11",
     "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/mdx": "8.1.6",
     "@astrojs/rss": "4.0.19",
@@ -38,7 +38,7 @@
     "cn": "0.5.2",
     "hono": "^4.13.18",
     "satteri": "^0.11.7",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "solid-js": "^2.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "7.0.2",
@@ -51,7 +51,7 @@
     "@types/mdast": "^4.0.4",
     "vite-plus": "catalog:",
     "wawoff2": "^2.0.1",
-    "wrangler": "4.162.0"
+    "wrangler": "4.175.0"
   },
   "packageManager": "pnpm@12.21.0",
   "auditConfig": {

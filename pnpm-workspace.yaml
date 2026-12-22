@@ -15,6 +15,12 @@ packageExtensions:
 # once a typography release depends on >=6.1.5.
 overrides:
   "@tailwindcss/typography>postcss-selector-parser": "^6.1.6"
+  # svgo 4.1.0 (latest, through astro) and its css-select 6 pin css-what 7, whose
+  # parser advisories (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942,
+  # GHSA-9j36-46c5-8qff) are fixed only in 8.1.0. Remove both once an svgo
+  # release depends on css-what >=8.1.0.
+  "svgo@4.1.0>css-what": "^8.1.0"
+  "css-select@6.0.0>css-what": "^8.1.0"
   vite@*: "catalog:"
 
 # pnpm 11 reads allowBuilds; onlyBuiltDependencies kept for older tooling.
