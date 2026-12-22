@@ -12,6 +12,7 @@ import PageLayout from "~/layouts/PageLayout.astro";
 
 <PageLayout {...MUSIC}>
   <Container>
+    <h1 class="sr-only">Music</h1>
     <section class="animate">
       <NowPlaying client:only="solid-js" />
     </section>

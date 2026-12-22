@@ -71,7 +71,8 @@ export const HOME: Metadata = {
 
 export const BLOG: Metadata = {
   title: "blog",
-  description: "A collection of articles on topics I am passionate about.",
+  description:
+    "Essays and technical write-ups by Afonso Jorge Ramos on software engineering, open source, AI tooling, self-hosting, and the odd rooted TV.",
 };
 
 export const WORK: Metadata = {
@@ -86,7 +87,8 @@ export const PROJECTS: Metadata = {
 
 export const MUSIC: Metadata = {
   title: "music",
-  description: "Collection of favorite albums and concerts throughout the years.",
+  description:
+    "The albums I kept coming back to and the concerts I went to, year by year, plus whatever I am listening to right now.",
 };
 
 export const NOT_FOUND: Metadata = {

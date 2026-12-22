@@ -57,9 +57,9 @@ const olderUrl = olderPost ? `/blog/${olderPost.id}` : undefined;
         </div>
         <ViewCount slug={`blog/${post.id}/`} />
       </div>
-      <div class="title-render animate text-2xl font-semibold text-black dark:text-white">
+      <h1 class="title-render animate text-2xl font-semibold text-black dark:text-white">
         {post.data.title}
-      </div>
+      </h1>
     </div>
     <article class="animate post">
       <Content />
